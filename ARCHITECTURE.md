@@ -28,6 +28,8 @@ Blob/
     QuickTools/   color picker, caffeinate, screenshot, etc.
     Stats/        CPU / RAM / net / battery (host_statistics, IOKit)
     Camera/       AVCaptureSession mirror
+    Circle/       circle-to-search: global shortcut, frozen full-screen capture (ScreenCaptureKit), freeform
+                  selection + Vision text lines for taps, answers from Claude Code with images on stdin
   Settings/       SwiftUI Settings scene; per-module enable and order
   Resources/      Assets, vendored MediaRemoteAdapter.framework + perl script
 ```
@@ -50,6 +52,7 @@ Blob/
 - Now Playing: adapter + direct MediaRemote + AppleScript fallback.
 - Distribution: Developer ID + notarization, not sandboxed.
 - Look: monochrome (black surface, white ink, one grey for the character). Album art is the only color, and it can be made greyscale too.
+- Glass: the open notch is smoked glass (NSVisualEffectView behind-window blur, a light black tint, white rims). It stays solid black where it meets the hardware notch and while closed. Circle's card and bar are the same glass. "Translucent notch" in Settings turns it off.
 - Claude Code: the hook runs the app binary with `--claude-hook`, which writes status files to `~/.blob/claude/`. The app watches the folder, so it needs no socket and no extra runtime.
 - Sparkle auto-updates are not included yet. Add the package and an appcast when there's a release channel.
 

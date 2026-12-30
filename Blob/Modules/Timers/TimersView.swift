@@ -72,7 +72,7 @@ private struct TimerRow: View {
                 IconButton(symbol: "xmark", size: 10) { timers.cancel(timer) }
             }
             .padding(.horizontal, 10).padding(.vertical, 4)
-            .background(Theme.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .glassFill(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
     }
 }
@@ -96,6 +96,6 @@ private struct StopwatchCard: View {
         }
         .padding(12)
         .frame(maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .glassFill(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }

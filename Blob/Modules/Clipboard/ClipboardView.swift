@@ -52,7 +52,7 @@ private struct ClipRow: View {
                 .frame(width: 64, alignment: .trailing)
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(hovering ? Theme.fillStrong : Theme.fill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .glassFill(RoundedRectangle(cornerRadius: 10, style: .continuous), strong: hovering)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture { clipboard.copy(item) }

@@ -10,7 +10,7 @@ struct NotchRootView: View {
         let shape = NotchShape(topRadius: ear, bottomRadius: vm.bottomRadius)
 
         ZStack(alignment: .top) {
-            shape.fill(Theme.surface)
+            NotchSurface(open: vm.phase == .open, headerHeight: vm.notch.height)
 
             Group {
                 if vm.phase == .open {
@@ -29,6 +29,13 @@ struct NotchRootView: View {
         }
         .frame(width: size.width + 2 * ear, height: size.height)
         .clipShape(shape)
+        .overlay {
+            // The open glass gets a lit edge along the bottom, like light caught in a pane.
+            shape.stroke(Theme.notchRim, lineWidth: 1.2)
+                .clipShape(shape)
+                .opacity(vm.phase == .open ? 1 : 0)
+                .allowsHitTesting(false)
+        }
         .overlay {
             if vm.isDropTargeted {
                 shape.stroke(Theme.ink.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))

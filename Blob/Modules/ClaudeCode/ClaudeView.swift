@@ -51,7 +51,7 @@ private struct SessionRow: View {
                 .frame(width: 60, alignment: .trailing)
         }
         .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .glassFill(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu {
             Button("Open Folder") { claude.openTerminal(for: session) }
             Button("Dismiss") { claude.dismiss(session) }

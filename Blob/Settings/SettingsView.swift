@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import ServiceManagement
 
@@ -12,6 +13,7 @@ struct SettingsView: View {
     @EnvironmentObject private var lock: LockService
     @EnvironmentObject private var phoneBridge: PhoneBridge
     @EnvironmentObject private var agent: AgentService
+    @EnvironmentObject private var circle: CircleService
 
     @AppStorage(Prefs.openOnHover) private var openOnHover = true
     @AppStorage(Prefs.hoverDelay) private var hoverDelay = 0.3
@@ -31,6 +33,11 @@ struct SettingsView: View {
     @AppStorage(Prefs.voiceKey) private var voiceKey = true
     @AppStorage(Prefs.phoneTasks) private var phoneTasks = true
     @AppStorage(Prefs.toggleHotkey) private var toggleHotkey = true
+    @AppStorage(Prefs.circleShortcut) private var circleShortcut = CircleShortcut.shiftCommandSpace.rawValue
+    @AppStorage(Prefs.circleModel) private var circleModel = CircleModel.balanced.rawValue
+    @AppStorage(Prefs.speakReplies) private var speakReplies = true
+    @AppStorage(Prefs.speechVoice) private var speechVoice = ""
+    @AppStorage(Prefs.glassNotch) private var glassNotch = true
 
     @State private var appIcon = AppIconChoice.current
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -47,7 +54,7 @@ struct SettingsView: View {
             switch self {
             case .general: "General"
             case .modules: "Modules"
-            case .ask: "Ask & voice"
+            case .ask: "Circle & voice"
             case .claude: "Claude Code"
             case .privacy: "Privacy"
             case .updates: "Updates"
@@ -58,7 +65,7 @@ struct SettingsView: View {
             switch self {
             case .general: "gearshape"
             case .modules: "square.grid.2x2"
-            case .ask: "waveform"
+            case .ask: "circle.dashed"
             case .claude: "sparkle"
             case .privacy: "lock"
             case .updates: "arrow.down.circle"
@@ -155,6 +162,7 @@ struct SettingsView: View {
 
             Section("Behavior") {
                 Toggle("Open with ⌃⌥B", isOn: $toggleHotkey)
+                Toggle("Translucent notch", isOn: $glassNotch)
                 Toggle("Open on hover", isOn: $openOnHover)
                 if openOnHover {
                     LabeledContent("Hover delay") {
@@ -212,6 +220,32 @@ struct SettingsView: View {
     private var askPane: some View {
         Form {
             Section {
+                Picker("Shortcut", selection: $circleShortcut) {
+                    ForEach(CircleShortcut.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                Picker("Answers with", selection: $circleModel) {
+                    ForEach(CircleModel.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                PermissionRow(title: "Screen Recording", granted: ask.canCapture,
+                              detail: "Blob only looks when you press the shortcut or ask.") { ask.requestScreenAccess() }
+                LabeledContent("Uses") {
+                    HStack {
+                        Text(ask.usesSubscription ? "Your Claude subscription (Claude Code)" : "Claude Code isn’t installed")
+                            .foregroundStyle(.secondary)
+                        Button("Try it") {
+                            NSApp.keyWindow?.close()
+                            circle.start()
+                        }
+                        .disabled(!ask.canCapture)
+                    }
+                }
+            } header: {
+                Text("Circle")
+            } footer: {
+                Text("Press the shortcut and the screen freezes. Circle, scribble over or tap anything and Blob says what it is, solves it, translates it or explains it. Type or hold right ⌥ to ask about it, then ask follow-ups. Answers come from Claude Code on your Claude plan, never an API key. Only what you circle, plus a smaller copy of the screen for context, is sent.")
+            }
+
+            Section {
                 Toggle("Hold right ⌥ to talk to Blob", isOn: $voiceKey)
                 PermissionRow(title: "Microphone", granted: agent.micAllowed,
                               detail: "Only records while you hold the key.") { agent.requestMic() }
@@ -227,10 +261,25 @@ struct SettingsView: View {
                     Text(ask.usesSubscription ? "Claude Code (your subscription)" : "Claude Code isn’t installed")
                         .foregroundStyle(.secondary)
                 }
+                Toggle("Speak replies when you talk to Blob", isOn: $speakReplies)
+                LabeledContent("Voice") {
+                    HStack {
+                        Picker("Voice", selection: $speechVoice) {
+                            Text("Best installed").tag("")
+                            ForEach(Speech.choices, id: \.identifier) { voice in
+                                Text(Self.voiceLabel(voice)).tag(voice.identifier)
+                            }
+                        }
+                        .labelsHidden()
+                        .frame(maxWidth: 220)
+                        Button("Preview") { Speech.shared.say("Hi, I’m Blob. What can I do for you?", force: true) }
+                    }
+                }
+                .disabled(!speakReplies)
             } header: {
                 Text("Voice & agent")
             } footer: {
-                Text("Blob can run commands, control apps and look at your screen to do what you ask. It stops and asks before deleting, sending or buying anything, and never uses sudo. Accessibility access is needed for the key.")
+                Text("Blob can run commands, control apps and look at your screen to do what you ask. It stops and asks before deleting, sending or buying anything, and never uses sudo. Accessibility access is needed for the key. For a more natural voice, download a Premium voice in System Settings → Accessibility → Spoken Content → System Voice → Manage Voices.")
             }
 
             Section {
@@ -251,8 +300,6 @@ struct SettingsView: View {
                         .disabled(apiKey.isEmpty && !ask.hasKey)
                     }
                 }
-                PermissionRow(title: "Screen Recording", granted: ask.canCapture,
-                              detail: "Only used when you ask a question.") { ask.requestScreenAccess() }
             } header: {
                 Text("Ask")
             } footer: {
@@ -438,6 +485,19 @@ private struct ModuleToggle: View {
         Toggle(isOn: $enabled) {
             Label(module.title, systemImage: module.symbol)
         }
+    }
+}
+
+extension SettingsView {
+    static func voiceLabel(_ voice: AVSpeechSynthesisVoice) -> String {
+        let quality: String
+        switch voice.quality {
+        case .premium: quality = " · Premium"
+        case .enhanced: quality = " · Enhanced"
+        default: quality = ""
+        }
+        let region = Locale.current.localizedString(forIdentifier: voice.language) ?? voice.language
+        return "\(voice.name) (\(region))\(quality)"
     }
 }
 

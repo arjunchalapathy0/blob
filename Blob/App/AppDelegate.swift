@@ -7,7 +7,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controllers: [NotchWindowController] = []
     private var bag = Set<AnyCancellable>()
     private var lastLayoutPrefs: [Bool] = []
-    private let hotKey = NotchHotKey()
+    private let toggleKey = HotKey()
+    private let circleKey = HotKey()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -30,8 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &bag)
 
         lastLayoutPrefs = layoutPrefs
-        hotKey.onPressed = { [weak self] in self?.toggleFromHotkey() }
-        applyHotKey()
+        toggleKey.onPressed = { [weak self] in self?.toggleFromHotkey() }
+        circleKey.onPressed = { [weak self] in self?.services.circle.toggle() }
+        applyHotKeys()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -63,8 +65,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var layoutPrefs: [Bool] { [Prefs.bool(Prefs.allDisplays)] }
 
-    private func applyHotKey() {
-        if Prefs.bool(Prefs.toggleHotkey) { hotKey.start() } else { hotKey.stop() }
+    private func applyHotKeys() {
+        toggleKey.register(Prefs.bool(Prefs.toggleHotkey) ? .toggleNotch : nil)
+        circleKey.register(CircleShortcut.current.combo)
     }
 
     private func toggleFromHotkey() {
@@ -79,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func preferencesChanged() {
         controllers.forEach { $0.applyPreferences() }
-        applyHotKey()
+        applyHotKeys()
         if layoutPrefs != lastLayoutPrefs {
             lastLayoutPrefs = layoutPrefs
             rebuild()

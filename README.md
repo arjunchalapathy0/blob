@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A soft, monochrome notch for your Mac.</b><br>
-  Blob turns the dead space around the MacBook notch into a black shape that springs open on hover.<br>
+  Blob turns the dead space around the MacBook notch into a shape that springs open into smoked glass on hover.<br>
   A small grey character inside shows how things are going, through motion alone.
 </p>
 
@@ -48,6 +48,7 @@ After that, Blob updates itself: **Settings → Updates → Update**, or the ⬇
 
 | | |
 |---|---|
+| ⭕ **Circle** | Press **⇧⌘Space** and the screen freezes. Circle, scribble over or tap anything: Blob says what it is, solves the equation, translates the text or explains the error, right next to it. Type or hold **right ⌥** to ask about it, then ask follow-ups. Answers come from Claude Code on your Claude plan, never an API key. |
 | 🎵 **Now Playing** | Artwork, scrubber and controls. Live wings (art + equalizer) while music plays. |
 | 🔊 **System HUD** | Volume and brightness keys show in the notch instead of the macOS overlay. |
 | 📥 **Shelf** | Drag files onto the notch to park them. Drag them out, AirDrop, reveal. |
@@ -56,7 +57,7 @@ After that, Blob updates itself: **Settings → Updates → Update**, or the ⬇
 | ⏱️ **Timers** | Quick presets, several at once, and a stopwatch. The countdown lives in the wings. |
 | ✳️ **Claude Code** | Shows when Claude is working, done, or waiting on you, per session. |
 | 💬 **Ask** | Ask Claude about what's on your screen. Blob captures the display (without itself) only when you hit Enter. Answers with your Claude subscription through Claude Code. |
-| 🎙️ **Voice agent** | Hold **right ⌥**, say what you want, let go. Whisper transcribes on-device and Claude Code does it: runs commands, controls apps, opens things, looks at your screen. It asks before deleting, sending or buying. |
+| 🎙️ **Voice agent** | Hold **right ⌥**, say what you want, let go. Whisper transcribes on-device and Claude Code does it: runs commands, controls apps, opens things, looks at your screen. It asks before deleting, sending or buying. Talk to it and it talks back, in the best voice on your Mac. |
 | 🪞 **Mirror** | Camera preview before calls, plus camera and microphone pickers. The camera runs only while the tab is open. |
 | 🧰 **Tools** | Keep awake, color picker, screenshot to clipboard, dark mode, sleep display. |
 | 📈 **Stats** | CPU, memory, network and battery with sparklines. Charger notices. |
@@ -109,7 +110,7 @@ Blob asks for each one only when you use the feature that needs it.
 | Calendar | Upcoming events | Calendar tab |
 | Camera | Mirror | Mirror tab |
 | Microphone | Voice agent (transcribed on this Mac) | First hold of right ⌥ |
-| Screen Recording | Ask (one screenshot per question) | Ask tab |
+| Screen Recording | Circle and Ask (only when you press the shortcut or ask) | First use of Circle, or the Ask tab |
 | Automation | Dark-mode toggle; AppleScript fallback for Now Playing | First use |
 
 ---
@@ -125,7 +126,7 @@ Blob/
     Character/  moods and the procedural motion engine
   Views/      root, closed (wings + peek) and open (header + tabs) views
   Modules/    NowPlaying, SystemHUD, Shelf, Clipboard, Calendar, Timers, ClaudeCode,
-              Ask, Agent, QuickTools, Stats, Camera, Lock
+              Ask, Agent, Circle, QuickTools, Stats, Camera, Lock
   Settings/   settings form
 iOS/          BlobPhone (app) and BlobIsland (Live Activities widget)
 Shared/       code shared by Mac and iPhone (bridge protocol, Live Activity model, face)

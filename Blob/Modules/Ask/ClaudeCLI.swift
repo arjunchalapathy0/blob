@@ -97,9 +97,75 @@ enum ClaudeCLI {
     is shown in a tiny notch: no Markdown headings, no lists unless asked.
     """
 
+    /// Circle: answers about part of the screen. Images go in as image blocks on stdin (one model
+    /// turn, so it's quick). `inline: false` is the fallback for older Claude Code versions: the
+    /// images are saved next to the run and read with the Read tool instead.
+    static func circle(cli: String, images: [(label: String, jpeg: Data)], prompt: String, resume: String?,
+                       model: String?, inline: Bool, workingDirectory: URL,
+                       onEvent: @escaping @MainActor (Event) -> Void) async throws {
+        var args: [String]
+        var input: Data?
+        if inline {
+            var content: [[String: Any]] = []
+            for image in images {
+                content.append(["type": "text", "text": image.label])
+                content.append(["type": "image", "source": [
+                    "type": "base64", "media_type": "image/jpeg", "data": image.jpeg.base64EncodedString(),
+                ]])
+            }
+            content.append(["type": "text", "text": prompt])
+            let message: [String: Any] = ["type": "user", "message": ["role": "user", "content": content]]
+            var line = try JSONSerialization.data(withJSONObject: message)
+            line.append(0x0A)
+            input = line
+            args = ["-p", "--input-format", "stream-json", "--allowedTools", "WebSearch,WebFetch"]
+        } else {
+            var names: [String] = []
+            for (index, image) in images.enumerated() {
+                let name = index == 0 ? "circled.jpg" : "screen-\(index).jpg"
+                try image.jpeg.write(to: workingDirectory.appendingPathComponent(name))
+                names.append("\(name) (\(image.label.trimmingCharacters(in: CharacterSet(charactersIn: ":"))))")
+            }
+            let look = names.isEmpty ? "" : "Look at these images in the current folder with the Read tool first: "
+                + names.joined(separator: "; ") + ".\n\n"
+            args = ["-p", look + prompt, "--allowedTools", "Read,WebSearch,WebFetch"]
+        }
+        args += ["--max-turns", "6", "--append-system-prompt", circlePrompt]
+        if let model { args += ["--model", model] }
+        if let resume { args += ["--resume", resume] }
+        try await run(cli: cli, workingDirectory: workingDirectory, arguments: args, label: prompt,
+                      stdin: input, onEvent: onEvent)
+    }
+
+    private static let circlePrompt = """
+    You are Circle, the visual search inside Blob, a Mac app. The user pressed a shortcut and circled part of \
+    their screen, or asked about the whole screen. Work out what they most likely want and give it straight \
+    away, like a smart visual search:
+    - A maths, physics or logic problem: solve it. Show the key steps briefly, then the final answer in bold.
+    - Text in another language: translate it into the language the user writes in (English if unsure).
+    - Code, a terminal error or a crash: say what it means and how to fix it.
+    - A word, name or phrase: define or explain it.
+    - An object, animal, plant, food, place, landmark, artwork, logo, brand or product: identify it and give \
+    the most useful facts. For a product: what it is, who makes it and roughly what it costs.
+    - People: describe what is happening, but never identify a real person from their face or body.
+    - A long passage, article or email: summarise it.
+    - A chart, table or diagram: say what it shows and the main takeaway.
+    - Anything else: say what it is and what's worth knowing.
+    If the user asked a question, answer that question instead.
+
+    Format, always:
+    First line: a short title of 2 to 6 words naming the thing or the result. No Markdown, no full stop.
+    Then a blank line, then the answer: tight and easy to scan, under 120 words unless steps are needed. \
+    Bold, short lists and `code` are fine; no headings, no tables. Write maths as plain text \
+    (x² + 3x − 4 = 0, √2, ½, π), never LaTeX.
+    Search the web only when it clearly helps: prices, where to buy, recent events, or when you can't tell \
+    what something is. Never mention screenshots, images, files or tools; talk about the thing itself.
+    """
+
     // MARK: - Runner
 
     private static func run(cli: String, workingDirectory: URL, arguments: [String], label: String,
+                            stdin: Data? = nil,
                             onEvent: @escaping @MainActor (Event) -> Void) async throws {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: cli)
@@ -116,8 +182,19 @@ enum ClaudeCLI {
         let out = Pipe(), err = Pipe()
         p.standardOutput = out
         p.standardError = err
-        p.standardInput = FileHandle.nullDevice
+        let input = stdin.map { _ in Pipe() }
+        p.standardInput = input ?? FileHandle.nullDevice
         try p.run()
+        if let input, let stdin {
+            // Off the main thread: images are big and the pipe only holds 64 KB at a time.
+            let writer = input.fileHandleForWriting
+            // If Claude Code quits before reading, a write would raise SIGPIPE and take Blob down.
+            _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
+            DispatchQueue.global(qos: .userInitiated).async {
+                try? writer.write(contentsOf: stdin)
+                try? writer.close()
+            }
+        }
 
         let log = Log()
         var gotResult = false
@@ -212,7 +289,11 @@ enum ClaudeCLI {
             return "Running a command"
         case "Read":
             let path = input["file_path"] as? String ?? ""
-            return path.contains("blob-screen") ? "Looking at your screen" : "Reading \(file())"
+            let name = (path as NSString).lastPathComponent
+            if path.contains("blob-screen") || name.hasPrefix("circled") || name.hasPrefix("screen-") {
+                return "Looking at your screen"
+            }
+            return "Reading \(file())"
         case "Write", "Edit", "MultiEdit": return "Editing \(file())"
         case "Glob", "Grep": return "Searching files"
         case "WebSearch": return "Searching the web"

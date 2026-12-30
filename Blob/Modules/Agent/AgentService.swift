@@ -16,6 +16,8 @@ final class AgentService: ObservableObject {
     @Published private(set) var error: String?
     @Published private(set) var whisperStatus = "Downloads on first use (about 150 MB)"
     @Published private(set) var micAllowed = VoiceRecorder.permission == .authorized
+    /// While set (Circle is open), what you say goes here instead of to the agent.
+    var voiceTarget: ((String) -> Void)?
 
     private let notices: NoticeCenter
     private weak var ask: AskService?
@@ -82,6 +84,7 @@ final class AgentService: ObservableObject {
 
     private func beginListening() {
         guard !isBusy || phase == .done || phase == .failed else { return }
+        Speech.shared.stop() // talking over Blob interrupts it
         micAllowed = VoiceRecorder.permission == .authorized
         guard micAllowed else {
             requestMic()
@@ -125,7 +128,12 @@ final class AgentService: ObservableObject {
                     notices.message("ear", "Didn’t catch that", duration: 1.8)
                     return
                 }
-                run(text)
+                if let target = voiceTarget {
+                    phase = .idle
+                    target(text)
+                } else {
+                    run(text, spoken: true)
+                }
             } catch is CancellationError {
                 phase = .idle
             } catch {
@@ -145,7 +153,8 @@ final class AgentService: ObservableObject {
     // MARK: - Agent
 
     /// Runs a request. `onEvent` also receives the stream (used to relay to the iPhone).
-    func run(_ text: String, onEvent: ((ClaudeCLI.Event) -> Void)? = nil) {
+    /// A spoken request gets a spoken reply.
+    func run(_ text: String, spoken: Bool = false, onEvent: ((ClaudeCLI.Event) -> Void)? = nil) {
         guard let cli = ask?.cliPath else {
             fail("Install Claude Code and sign in to let Blob do things.")
             onEvent?(.failure("Claude Code isn’t installed on your Mac."))
@@ -186,6 +195,7 @@ final class AgentService: ObservableObject {
             } else {
                 phase = .done
                 notices.message("checkmark.circle.fill", Self.headline(reply), duration: 4)
+                if spoken { Speech.shared.say(reply) }
             }
         }
     }

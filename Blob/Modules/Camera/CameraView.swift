@@ -71,7 +71,7 @@ private struct DevicePicker: View {
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(Theme.tertiary)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 7)
-                .background(Theme.fill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .glassFill(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .contentShape(Rectangle())
             }
             .menuStyle(.button)

@@ -13,6 +13,16 @@ on:
       - "Windows/**"
       - "Linux/**"
       - ".github/workflows/build.yml"
+  # Pull requests get the same compile checks; nothing is published from them.
+  pull_request:
+    paths:
+      - "Blob/**"
+      - "iOS/**"
+      - "Shared/**"
+      - "project.yml"
+      - "Windows/**"
+      - "Linux/**"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 permissions:
@@ -55,6 +65,7 @@ jobs:
           ls -lh Blob.ipa
 
       - name: Publish to the phone-latest release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -82,7 +93,7 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate project
-        run: xcodegen generate
+        run: xcodegen generate && xcodebuild -version
 
       - name: Build (unsigned)
         run: |
