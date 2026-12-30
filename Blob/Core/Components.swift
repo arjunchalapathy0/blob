@@ -7,7 +7,7 @@ struct Card<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .background(Theme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .glassFill(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -57,7 +57,13 @@ struct PillButton: View {
             }
             .foregroundStyle(prominent ? Color.black : Theme.ink)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(prominent ? Theme.ink : Theme.fillStrong, in: Capsule())
+            .background {
+                if prominent {
+                    Capsule().fill(Theme.ink)
+                } else {
+                    Capsule().fill(Theme.fillStrong).overlay(Capsule().strokeBorder(Theme.rimSoft, lineWidth: 0.75))
+                }
+            }
             .contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
@@ -145,5 +151,25 @@ extension TimeInterval {
         let s = Int(self.rounded(.down))
         let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%d:%02d", m, sec)
+    }
+}
+
+/// A lighter glass for controls inside the notch: a faint white fill with a lit rim.
+struct GlassFill<S: InsettableShape>: ViewModifier {
+    let shape: S
+    var strong = false
+    var lit = false
+
+    func body(content: Content) -> some View {
+        content
+            .background(shape.fill(strong ? Theme.fillStrong : Theme.fill))
+            .overlay(shape.strokeBorder(lit ? Theme.rimBright : Theme.rimSoft, lineWidth: 0.75))
+    }
+}
+
+extension View {
+    /// Glass for things inside a glass surface: faint fill, lit rim. Shared with the iPhone app.
+    func glassFill<S: InsettableShape>(_ shape: S, strong: Bool = false, lit: Bool = false) -> some View {
+        modifier(GlassFill(shape: shape, strong: strong, lit: lit))
     }
 }

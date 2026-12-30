@@ -55,7 +55,7 @@ private struct ShelfTile: View {
                 .frame(width: 76)
         }
         .padding(8)
-        .background(hovering ? Theme.fillStrong : Theme.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .glassFill(RoundedRectangle(cornerRadius: 14, style: .continuous), strong: hovering)
         .overlay(alignment: .topTrailing) {
             if hovering {
                 Button { withAnimation(Springs.snap) { shelf.remove(item) } } label: {

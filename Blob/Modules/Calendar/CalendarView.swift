@@ -61,7 +61,7 @@ private struct EventRow: View {
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .glassFill(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { calendar.open(event) }
     }

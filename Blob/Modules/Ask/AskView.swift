@@ -94,8 +94,7 @@ struct AskView: View {
             }
         }
         .padding(.leading, 12).padding(.trailing, 4).padding(.vertical, 2)
-        .background(Theme.fill, in: Capsule())
-        .overlay(Capsule().strokeBorder(focused ? Theme.hairline : .clear))
+        .glassFill(Capsule(), lit: focused)
     }
 
     private static func markdown(_ text: String) -> AttributedString {

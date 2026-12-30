@@ -5,6 +5,8 @@ struct OpenView: View {
     @ObservedObject var vm: NotchViewModel
     @EnvironmentObject private var updates: UpdateService
     @EnvironmentObject private var ask: AskService
+    @EnvironmentObject private var circle: CircleService
+    @AppStorage(Prefs.circleShortcut) private var circleShortcut = CircleShortcut.shiftCommandSpace.rawValue
     @Namespace private var tabNS
     /// The tab under the pointer: its name shows in the title while you look for the right one.
     @State private var hoveredTab: ModuleID?
@@ -79,11 +81,20 @@ struct OpenView: View {
             .contentTransition(.symbolEffect(.replace))
             .rotationEffect(.degrees(vm.isPinned ? 0 : 35))
             .animation(Springs.wobble, value: vm.isPinned)
+            IconButton(symbol: "circle.dashed", size: 10, help: circleHelp) {
+                vm.close()
+                circle.start()
+            }
             IconButton(symbol: "gearshape", size: 10, help: "Settings") {
                 vm.close()
                 SettingsWindow.show()
             }
         }
+    }
+
+    private var circleHelp: String {
+        let shortcut = CircleShortcut(rawValue: circleShortcut) ?? .shiftCommandSpace
+        return shortcut == .off ? "Circle anything on screen" : "Circle anything on screen (\(shortcut.title))"
     }
 
     private var tabs: some View {
@@ -138,6 +149,7 @@ private struct TabButton: View {
                             .matchedGeometryEffect(id: "tab", in: namespace)
                     } else if hovering {
                         Capsule().fill(Theme.fillStrong)
+                            .overlay(Capsule().strokeBorder(Theme.rimSoft, lineWidth: 0.75))
                     }
                 }
                 .contentShape(Rectangle())

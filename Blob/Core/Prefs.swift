@@ -23,6 +23,11 @@ enum Prefs {
     static let phoneTasks = "phoneTasks"
     static let selectedCamera = "selectedCamera"
     static let toggleHotkey = "toggleHotkey"
+    static let circleShortcut = "circleShortcut"
+    static let circleModel = "circleModel"
+    static let speakReplies = "speakReplies"
+    static let speechVoice = "speechVoice"
+    static let glassNotch = "glassNotch"
 
     static func registerDefaults() {
         var defaults: [String: Any] = [
@@ -44,6 +49,10 @@ enum Prefs {
             voiceKey: true,
             phoneTasks: true,
             toggleHotkey: true,
+            circleShortcut: CircleShortcut.shiftCommandSpace.rawValue,
+            circleModel: CircleModel.balanced.rawValue,
+            speakReplies: true,
+            glassNotch: true,
         ]
         for module in ModuleID.allCases { defaults[module.prefKey] = true }
         UserDefaults.standard.register(defaults: defaults)

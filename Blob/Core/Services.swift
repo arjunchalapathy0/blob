@@ -21,6 +21,7 @@ final class Services: ObservableObject {
     let lock: LockService
     let phoneBridge = PhoneBridge()
     let agent: AgentService
+    let circle: CircleService
 
     private init() {
         let notices = NoticeCenter()
@@ -39,6 +40,7 @@ final class Services: ObservableObject {
         ask = AskService()
         lock = LockService()
         agent = AgentService(notices: notices, ask: ask)
+        circle = CircleService(notices: notices, ask: ask, agent: agent)
     }
 
     func start() {
@@ -76,5 +78,6 @@ extension View {
             .environmentObject(s.lock)
             .environmentObject(s.phoneBridge)
             .environmentObject(s.agent)
+            .environmentObject(s.circle)
     }
 }

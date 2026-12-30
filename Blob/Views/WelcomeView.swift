@@ -17,7 +17,7 @@ struct WelcomeView: View {
                 BlobCharacter(mood: allSet ? .happy : .curious, size: 34)
                 Text("Hi, I’m Blob.")
                     .font(Theme.font(17, .semibold)).foregroundStyle(Theme.ink)
-                Text("I live up here. Hover to open me, or hold right ⌥ and tell me what to do.")
+                Text("I live up here. Hover to open me, hold right ⌥ and talk, or press \(CircleShortcut.current == .off ? "the Circle button" : CircleShortcut.current.title) and circle anything on screen.")
                     .font(Theme.font(11.5)).foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -88,7 +88,7 @@ private struct WelcomeRow: View {
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 5)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .glassFill(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .animation(Springs.snap, value: ready)
     }
 }

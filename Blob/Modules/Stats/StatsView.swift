@@ -46,7 +46,7 @@ private struct StatCard<Chart: View>: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .glassFill(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .animation(Springs.soft, value: value)
     }
 }
