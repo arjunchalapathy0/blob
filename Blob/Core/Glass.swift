@@ -42,8 +42,7 @@ struct LiquidGlass<S: Shape>: View {
         switch UserDefaults.standard.string(forKey: "glassStyle") ?? "a" {
         case "b": Color.clear.glassEffect(.clear, in: shape).environment(\.colorScheme, .light).overlay(rim)
         case "c": shape.fill(Color.black.opacity(0.28)).glassEffect(.clear, in: shape).overlay(rim)
-        case "d": Color.clear.glassEffect(.regular.tint(.black.opacity(0.3)), in: shape)
-                .environment(\.colorScheme, .light).overlay(rim)
+        case "d": Color.clear.glassEffect(.regular, in: shape)
         default: Color.clear.glassEffect(.clear, in: shape).overlay(rim)
         }
     }
