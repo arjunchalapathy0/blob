@@ -121,6 +121,7 @@ jobs:
           }
           EOF
           swift /tmp/wall.swift "/System/Library/Desktop Pictures/iMac Blue.heic" || true
+          # The test Macs have Reduce transparency on, which turns all glass into flat colour.
           cat > /tmp/rt.swift <<'EOF'
           import AppKit
           print("RT reduceTransparency =", NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
@@ -141,11 +142,6 @@ jobs:
             sleep 1
           done
           sips -g pixelWidth -g pixelHeight shots/stats-blue.png
-          # TEMPORARY: small copies in the log
-          for tab in stats-blue timers-blue stats-white timers-white; do
-            sips -s format jpeg -s formatOptions 70 --resampleWidth 1500 shots/$tab.png --out /tmp/$tab.jpg > /dev/null
-            echo "SHOT $tab $(base64 -i /tmp/$tab.jpg | tr -d '\n')"
-          done
 
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
