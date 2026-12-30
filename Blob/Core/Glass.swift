@@ -27,7 +27,9 @@ struct LiquidGlass<S: Shape>: View {
     var body: some View {
         #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
-            native
+            // Clear, not regular: regular goes dark in dark mode and hides what's behind.
+            // The little bit of black keeps white text readable over bright windows.
+            shape.fill(Color.black.opacity(0.14)).glassEffect(.clear, in: shape).overlay(rim)
         } else {
             fallback
         }
@@ -35,18 +37,6 @@ struct LiquidGlass<S: Shape>: View {
         fallback
         #endif
     }
-
-    #if compiler(>=6.2)
-    @available(macOS 26.0, *)
-    @ViewBuilder private var native: some View {
-        switch UserDefaults.standard.string(forKey: "glassStyle") ?? "a" {
-        case "b": Color.clear.glassEffect(.clear, in: shape).environment(\.colorScheme, .light).overlay(rim)
-        case "c": shape.fill(Color.black.opacity(0.28)).glassEffect(.clear, in: shape).overlay(rim)
-        case "d": Color.clear.glassEffect(.regular, in: shape)
-        default: Color.clear.glassEffect(.clear, in: shape).overlay(rim)
-        }
-    }
-    #endif
 
     /// Light caught along the edge, so the pane reads as glass over any background.
     private var rim: some View {

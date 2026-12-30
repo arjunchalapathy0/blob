@@ -13,6 +13,7 @@ struct NotchRootView: View {
             Group {
                 if vm.phase == .open {
                     OpenView(vm: vm)
+                        .shadow(color: .black.opacity(0.4), radius: 3, y: 1) // text over bright windows
                         .transition(.asymmetric(
                             insertion: .opacity.combined(with: .scale(scale: 0.96, anchor: .top))
                                 .animation(Springs.soft.delay(0.05)),
