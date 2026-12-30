@@ -55,7 +55,7 @@ struct Scrubber: View {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Theme.fillStrong)
-                        Capsule().fill(Theme.ink)
+                        Capsule().fill(ModuleID.nowPlaying.tint)
                             .frame(width: geo.size.width * CGFloat(min(1, elapsed / duration)))
                     }
                     .frame(height: dragValue == nil ? 4 : 7)

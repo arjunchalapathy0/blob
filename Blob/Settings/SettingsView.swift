@@ -162,7 +162,7 @@ struct SettingsView: View {
 
             Section("Behavior") {
                 Toggle("Open with ⌃⌥B", isOn: $toggleHotkey)
-                Toggle("Translucent notch", isOn: $glassNotch)
+                Toggle("Liquid Glass notch", isOn: $glassNotch)
                 Toggle("Open on hover", isOn: $openOnHover)
                 if openOnHover {
                     LabeledContent("Hover delay") {

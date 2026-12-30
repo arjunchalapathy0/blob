@@ -105,6 +105,33 @@ jobs:
           fi
           grep -E "BUILD SUCCEEDED" build.log
 
+      # Runs the app and photographs the open notch, so a change in looks can be seen in review.
+      - name: Screenshots
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          mkdir -p shots
+          APP=build/Release/Blob.app
+          codesign --force --deep --sign - "$APP"
+          ls "/System/Library/Desktop Pictures" | head -40
+          system_profiler SPDisplaysDataType | grep -i resolution || true
+          for tab in stats timers tools nowPlaying; do
+            "$APP/Contents/MacOS/Blob" -openTab $tab -stayOpen YES -ApplePersistenceIgnoreState YES > /dev/null 2>&1 &
+            pid=$!
+            sleep 7
+            screencapture -x shots/$tab.png || true
+            kill $pid || true
+            sleep 1
+          done
+          ls -l shots
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: mac-screenshots
+          path: shots
+
       - name: Upload build log
         if: failure()
         uses: actions/upload-artifact@v4

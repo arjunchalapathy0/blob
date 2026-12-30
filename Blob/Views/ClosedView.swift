@@ -61,7 +61,7 @@ struct WingView: View {
 
         case (.agent(let phase), .leading):
             if phase == .listening {
-                Image(systemName: "mic.fill").font(.system(size: 12, weight: .semibold))
+                Image(systemName: "mic.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.violet)
             } else {
                 BlobCharacter(mood: .busy, size: 13)
             }
@@ -86,7 +86,7 @@ struct WingView: View {
             noticeTrailing(n.kind)
 
         case (.timer, .leading):
-            Image(systemName: "timer").font(.system(size: 12, weight: .semibold))
+            Image(systemName: "timer").font(.system(size: 12, weight: .semibold)).foregroundStyle(ModuleID.timers.tint)
         case (.timer, .trailing):
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
                 Text((timers.primary?.remaining(at: ctx.date) ?? 0).clock).font(Theme.digits(12, .semibold))
@@ -101,10 +101,10 @@ struct WingView: View {
             BlobCharacter(mood: mood, size: 13)
         case (.claude(let state), .trailing):
             Text(state == .waiting ? "Needs you" : "Working")
-                .foregroundStyle(state == .waiting ? Theme.ink : Theme.secondary)
+                .foregroundStyle(state == .waiting ? ModuleID.claude.tint : Theme.secondary)
 
         case (.event, .leading):
-            Image(systemName: "calendar").font(.system(size: 12, weight: .semibold))
+            Image(systemName: "calendar").font(.system(size: 12, weight: .semibold)).foregroundStyle(ModuleID.calendar.tint)
         case (.event, .trailing):
             TimelineView(.periodic(from: .now, by: 15)) { ctx in
                 Text(calendar.imminentLabel(at: ctx.date))
@@ -115,9 +115,9 @@ struct WingView: View {
     @ViewBuilder private func noticeTrailing(_ kind: Notice.Kind) -> some View {
         switch kind {
         case .volume(let v, let muted):
-            LevelBar(value: muted ? 0 : Double(v), height: 4).frame(width: 44)
+            LevelBar(value: muted ? 0 : Double(v), height: 4).frame(width: 44).environment(\.blobTint, Theme.ink)
         case .brightness(let v):
-            LevelBar(value: Double(v), height: 4).frame(width: 44)
+            LevelBar(value: Double(v), height: 4).frame(width: 44).environment(\.blobTint, ModuleID.clipboard.tint)
         case .message(_, let text):
             Text(text).font(Theme.font(11, .semibold)).minimumScaleFactor(0.8)
         }
@@ -144,7 +144,7 @@ struct Equalizer: View {
                 ForEach(0..<4, id: \.self) { i in
                     let d = Double(i)
                     let h = playing ? 4 + 9 * abs(sin(t * (2.1 + d * 0.63) + d * 1.7)) : 3
-                    Capsule().fill(Theme.ink).frame(width: 2.5, height: h)
+                    Capsule().fill(ModuleID.nowPlaying.tint).frame(width: 2.5, height: h)
                 }
             }
             .frame(height: 14)

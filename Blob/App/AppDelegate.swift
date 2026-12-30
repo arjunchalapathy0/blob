@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         announceUpdateIfNeeded()
         AppIconChoice.applyAtLaunch()
         welcomeIfPending()
+        openTabIfAsked()
 
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .debounce(for: .milliseconds(400), scheduler: DispatchQueue.main)
@@ -60,6 +61,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task {
             try? await Task.sleep(for: .seconds(1.2))
             controllers.first?.vm.open()
+        }
+    }
+
+    /// `Blob.app --args -openTab stats` opens the notch on that tab and keeps it open, for screenshots.
+    private func openTabIfAsked() {
+        guard let name = UserDefaults.standard.string(forKey: "openTab"), let tab = ModuleID(rawValue: name) else { return }
+        UserDefaults.standard.set(false, forKey: Prefs.welcomePending)
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            controllers.first?.vm.toggleFromHotkey()
+            controllers.first?.vm.select(tab)
         }
     }
 

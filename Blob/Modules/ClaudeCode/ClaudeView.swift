@@ -43,9 +43,9 @@ private struct SessionRow: View {
             }
             Spacer(minLength: 8)
             Text(label).font(Theme.font(10, .semibold))
-                .foregroundStyle(session.state == .waiting ? Color.black : Theme.secondary)
+                .foregroundStyle(session.state == .waiting ? Theme.ink : Theme.secondary)
                 .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(session.state == .waiting ? Theme.ink : Theme.fillStrong, in: Capsule())
+                .background(session.state == .waiting ? ModuleID.claude.tint : Theme.fillStrong, in: Capsule())
             Text(session.updated, style: .relative)
                 .font(Theme.font(10)).foregroundStyle(Theme.tertiary)
                 .frame(width: 60, alignment: .trailing)

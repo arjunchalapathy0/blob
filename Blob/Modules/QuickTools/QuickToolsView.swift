@@ -51,9 +51,9 @@ private struct Tool: View {
             VStack(spacing: 10) {
                 Image(systemName: symbol)
                     .font(.system(size: 20, weight: .medium))
-                    .foregroundStyle(active ? Color.black : Theme.ink)
+                    .foregroundStyle(Theme.ink)
                     .frame(width: 48, height: 48)
-                    .background(active ? Theme.ink : (hovering ? Theme.fillStrong : Theme.fill),
+                    .background(active ? ModuleID.tools.tint : (hovering ? Theme.fillStrong : Theme.fill),
                                 in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .contentTransition(.symbolEffect(.replace))
                 Text(title).font(Theme.font(10, .medium)).foregroundStyle(Theme.secondary).lineLimit(1)

@@ -51,8 +51,8 @@ Blob/
 ## Decisions confirmed
 - Now Playing: adapter + direct MediaRemote + AppleScript fallback.
 - Distribution: Developer ID + notarization, not sandboxed.
-- Look: monochrome (black surface, white ink, one grey for the character). Album art is the only color, and it can be made greyscale too.
-- Glass: the open notch is smoked glass (NSVisualEffectView behind-window blur, a light black tint, white rims). It stays solid black where it meets the hardware notch and while closed. Circle's card and bar are the same glass. "Translucent notch" in Settings turns it off.
+- Look: white ink on Liquid Glass. Colour comes from each tab's own tint (`ModuleID.tint`) and one blue-to-pink gradient for Blob and Circle. The iPhone app's controls stay black and white.
+- Glass: the open notch, and Circle's card and bar, use Apple's Liquid Glass (`glassEffect`) on macOS 26 and later, and an NSVisualEffectView blur before that. The closed notch stays black to match the hardware. "Liquid Glass notch" in Settings turns it off.
 - Claude Code: the hook runs the app binary with `--claude-hook`, which writes status files to `~/.blob/claude/`. The app watches the folder, so it needs no socket and no extra runtime.
 - Sparkle auto-updates are not included yet. Add the package and an appcast when there's a release channel.
 

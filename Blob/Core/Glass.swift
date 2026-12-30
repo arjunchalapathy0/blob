@@ -1,11 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// Blob's glass: a live blur of whatever is behind the window, tinted dark so white text stays
-/// readable, with a rim of light along the top edge like a pane catching the light.
-/// Built from NSVisualEffectView, so it looks the same on every macOS Blob runs on.
+/// The blur used before macOS 26, where Liquid Glass doesn't exist.
 struct VisualEffect: NSViewRepresentable {
-    var material: NSVisualEffectView.Material = .hudWindow
+    var material: NSVisualEffectView.Material = .popover
 
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
@@ -21,62 +19,57 @@ struct VisualEffect: NSViewRepresentable {
     }
 }
 
-/// A floating pane of glass in the shape you give it: blur, dark tint, sheen, rim and a soft shadow.
-/// For things that float over the desktop (Circle's card and bar). Inside the notch, which is
-/// already glass, use `glassFill` instead.
-struct GlassPane<S: InsettableShape>: ViewModifier {
+/// Apple's Liquid Glass on macOS 26 and later (built with Xcode 26 or later); a blur with a lit
+/// edge everywhere else.
+struct LiquidGlass<S: Shape>: View {
     let shape: S
-    var tint: Double = Theme.glassTint
-    var shadow = true
 
-    func body(content: Content) -> some View {
-        content
-            .background {
-                ZStack {
-                    VisualEffect(material: .hudWindow)
-                    Color.black.opacity(tint)
-                    LinearGradient(colors: [Color.white.opacity(0.09), Color.white.opacity(0)],
-                                   startPoint: .top, endPoint: .center)
-                }
-                .clipShape(shape)
-            }
-            .overlay(shape.strokeBorder(Theme.rim, lineWidth: 1))
-            .shadow(color: .black.opacity(shadow ? 0.35 : 0), radius: 24, y: 12)
-            .environment(\.colorScheme, .dark)
+    var body: some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            Color.clear.glassEffect(.regular, in: shape)
+        } else {
+            fallback
+        }
+        #else
+        fallback
+        #endif
+    }
+
+    private var fallback: some View {
+        ZStack {
+            VisualEffect()
+            LinearGradient(colors: [Color.white.opacity(0.14), Color.white.opacity(0.02)],
+                           startPoint: .top, endPoint: .bottom)
+        }
+        .clipShape(shape)
+        .overlay(shape.stroke(Theme.rimBright, lineWidth: 1))
+        .shadow(color: .black.opacity(0.35), radius: 20, y: 10)
     }
 }
 
 extension View {
-    func glassPane<S: InsettableShape>(_ shape: S, tint: Double = Theme.glassTint, shadow: Bool = true) -> some View {
-        modifier(GlassPane(shape: shape, tint: tint, shadow: shadow))
+    /// Floats the view on a pane of glass. For things over the desktop (Circle's card and bar).
+    /// Inside the notch, which is already glass, use `glassFill` instead.
+    func glassPane<S: Shape>(_ shape: S) -> some View {
+        background(LiquidGlass(shape: shape))
+            .environment(\.colorScheme, .dark)
     }
 }
 
-/// The notch's own surface. Closed, it is solid black so it melts into the hardware notch. Open, it
-/// turns to smoked glass: still black where it meets the notch and the menu bar, then clearing into
-/// a blur of what's behind. "Translucent notch" in Settings turns the glass off.
+/// The notch's own surface. Closed, it is solid black so it melts into the hardware notch. Open, the
+/// whole thing is Liquid Glass. "Liquid Glass notch" in Settings switches it back to black.
 struct NotchSurface: View {
     let open: Bool
-    let headerHeight: CGFloat
+    let shape: NotchShape
     @AppStorage(Prefs.glassNotch) private var glass = true
 
     var body: some View {
         ZStack {
-            if glass {
-                VisualEffect(material: .hudWindow)
-                GeometryReader { geo in
-                    let h = max(geo.size.height, 1)
-                    let solid = min(1, headerHeight / h)
-                    let clear = min(1, (headerHeight + 52) / h)
-                    LinearGradient(stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: solid),
-                        .init(color: .black.opacity(Theme.glassTint), location: clear),
-                        .init(color: .black.opacity(Theme.glassTint), location: 1),
-                    ], startPoint: .top, endPoint: .bottom)
-                }
+            if open && glass {
+                LiquidGlass(shape: shape).transition(.opacity)
             }
-            Theme.surface.opacity(open && glass ? 0 : 1)
+            shape.fill(Theme.surface).opacity(open && glass ? 0 : 1)
         }
     }
 }

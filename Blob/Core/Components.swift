@@ -1,5 +1,15 @@
 import SwiftUI
 
+private struct BlobTintKey: EnvironmentKey { static let defaultValue: Color? = nil }
+
+extension EnvironmentValues {
+    /// The current tab's colour. Nil (the iPhone app) keeps controls black and white.
+    var blobTint: Color? {
+        get { self[BlobTintKey.self] }
+        set { self[BlobTintKey.self] = newValue }
+    }
+}
+
 /// Rounded, quiet container used throughout the open notch.
 struct Card<Content: View>: View {
     var padding: CGFloat = 12
@@ -48,6 +58,7 @@ struct PillButton: View {
     var symbol: String? = nil
     var prominent = false
     let action: () -> Void
+    @Environment(\.blobTint) private var tint
 
     var body: some View {
         Button(action: action) {
@@ -55,11 +66,11 @@ struct PillButton: View {
                 if let symbol { Image(systemName: symbol).font(.system(size: 10, weight: .bold)) }
                 Text(title).font(Theme.font(11, .semibold))
             }
-            .foregroundStyle(prominent ? Color.black : Theme.ink)
+            .foregroundStyle(prominent && tint == nil ? Color.black : Theme.ink)
             .padding(.horizontal, 10).padding(.vertical, 5)
             .background {
                 if prominent {
-                    Capsule().fill(Theme.ink)
+                    Capsule().fill(tint ?? Theme.ink)
                 } else {
                     Capsule().fill(Theme.fillStrong).overlay(Capsule().strokeBorder(Theme.rimSoft, lineWidth: 0.75))
                 }
@@ -74,11 +85,12 @@ struct PillButton: View {
 struct LevelBar: View {
     var value: Double
     var height: CGFloat = 5
+    @Environment(\.blobTint) private var tint
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.fillStrong)
-                Capsule().fill(Theme.ink)
+                Capsule().fill(tint ?? Theme.ink)
                     .frame(width: max(height, geo.size.width * CGFloat(max(0, min(1, value)))))
                     .opacity(value <= 0 ? 0 : 1)
             }
@@ -92,6 +104,7 @@ struct LevelBar: View {
 struct Sparkline: View {
     var values: [Double]
     var maxValue: Double? = nil
+    @Environment(\.blobTint) private var tint
     var body: some View {
         GeometryReader { geo in
             let top = maxValue ?? max(values.max() ?? 1, 0.0001)
@@ -103,7 +116,7 @@ struct Sparkline: View {
                     i == 0 ? p.move(to: pt) : p.addLine(to: pt)
                 }
             }
-            .stroke(Theme.ink.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+            .stroke(tint ?? Theme.ink.opacity(0.85), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
         }
     }
 }

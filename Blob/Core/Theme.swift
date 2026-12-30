@@ -1,20 +1,30 @@
 import SwiftUI
 
-/// Blob is monochrome: black surface, white ink at a few opacities, one grey for the character.
-/// The open notch and Circle are glass: blur, a dark tint, and white rims where light catches.
+/// White ink on Liquid Glass, with colour from two places: each tab has its own (see
+/// `ModuleID.tint`), and Blob and Circle share one blue-to-pink gradient.
 enum Theme {
     static let surface = Color.black
     static let ink = Color.white
+    #if os(macOS)
+    // Brighter on the Mac, where text sits on glass over whatever is behind the notch.
+    static let secondary = Color.white.opacity(0.82)
+    static let tertiary = Color.white.opacity(0.62)
+    #else
     static let secondary = Color.white.opacity(0.66)
     static let tertiary = Color.white.opacity(0.44)
+    #endif
     static let hairline = Color.white.opacity(0.12)
     static let fill = Color.white.opacity(0.08)
     static let fillStrong = Color.white.opacity(0.16)
-    static let blob = Color(white: 0.58)
+    static let blob = LinearGradient(colors: [Color(red: 0.36, green: 0.78, blue: 1), Color(red: 0.49, green: 0.5, blue: 1),
+                                              Color(red: 0.93, green: 0.47, blue: 0.86)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let violet = Color(red: 0.55, green: 0.42, blue: 1)
+    /// Loops back to where it starts, so it can run around an outline without a seam.
+    static let spectrum: [Color] = [Color(red: 0.3, green: 0.72, blue: 1), Color(red: 0.55, green: 0.42, blue: 1),
+                                    Color(red: 1, green: 0.4, blue: 0.75), Color(red: 1, green: 0.62, blue: 0.35),
+                                    Color(red: 0.3, green: 0.72, blue: 1)]
     static let blobEye = Color.black
-
-    /// Extra black over the blur. Low enough to see through, high enough for white text.
-    static let glassTint = 0.2
 
     /// Edge light for glass: bright along the top, faint down the sides, a little bounce at the bottom.
     static let rim = LinearGradient(colors: [Color.white.opacity(0.34), Color.white.opacity(0.08),
@@ -26,11 +36,6 @@ enum Theme {
     static let rimBright = LinearGradient(colors: [Color.white.opacity(0.5), Color.white.opacity(0.14),
                                                    Color.white.opacity(0.22)],
                                           startPoint: .top, endPoint: .bottom)
-    /// The open notch's outline: invisible at the top (it meets the menu bar), lit along the bottom.
-    static let notchRim = LinearGradient(colors: [Color.white.opacity(0), Color.white.opacity(0.06),
-                                                  Color.white.opacity(0.2)],
-                                         startPoint: .top, endPoint: .bottom)
-
     static func font(_ size: CGFloat, _ weight: Font.Weight = .medium) -> Font {
         .system(size: size, weight: weight, design: .rounded)
     }

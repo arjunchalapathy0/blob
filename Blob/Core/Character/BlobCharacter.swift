@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Blob: a grey rounded rectangle with two eyes. It shows emotion only through motion.
+/// Blob: a colourful rounded rectangle with two eyes. It shows emotion only through motion.
 struct BlobCharacter: View {
     var mood: Mood
     var look: CGSize = .zero
