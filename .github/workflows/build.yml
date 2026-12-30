@@ -114,9 +114,15 @@ jobs:
           mkdir -p shots
           APP=build/Release/Blob.app
           codesign --force --deep --sign - "$APP"
-          ls "/System/Library/Desktop Pictures" | head -40
-          system_profiler SPDisplaysDataType | grep -i resolution || true
-          for tab in stats timers tools nowPlaying; do
+          cat > /tmp/wall.swift <<'EOF'
+          import AppKit
+          for s in NSScreen.screens {
+              try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: CommandLine.arguments[1]), for: s, options: [:])
+          }
+          EOF
+          swift /tmp/wall.swift "/System/Library/Desktop Pictures/iMac Blue.heic" || true
+          for tab in stats timers tools ask; do
+            [ $tab = tools ] && swift /tmp/wall.swift "/System/Library/Desktop Pictures/iMac Green.heic"
             "$APP/Contents/MacOS/Blob" -openTab $tab -stayOpen YES -ApplePersistenceIgnoreState YES > /dev/null 2>&1 &
             pid=$!
             sleep 7
@@ -124,7 +130,12 @@ jobs:
             kill $pid || true
             sleep 1
           done
-          ls -l shots
+          sips -g pixelWidth -g pixelHeight shots/stats.png
+          # TEMPORARY: small copies in the log
+          for tab in stats timers tools ask; do
+            sips -s format jpeg -s formatOptions 70 --resampleWidth 1500 shots/$tab.png --out /tmp/$tab.jpg > /dev/null
+            echo "SHOT $tab $(base64 -i /tmp/$tab.jpg | tr -d '\n')"
+          done
 
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
