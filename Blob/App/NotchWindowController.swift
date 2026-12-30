@@ -54,6 +54,8 @@ final class NotchWindowController {
     }
 
     private func handle(_ event: NSEvent, local: Bool) {
+        // While Circle is up, drawing near the top of the screen shouldn't open the notch underneath.
+        guard !vm.services.circle.isVisible else { return }
         let point = NSEvent.mouseLocation
         switch event.type {
         case .keyDown:
