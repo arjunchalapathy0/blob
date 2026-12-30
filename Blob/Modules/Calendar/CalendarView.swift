@@ -13,7 +13,7 @@ struct CalendarView: View {
                 TimelineView(.everyMinute) { ctx in
                     VStack(alignment: .leading, spacing: 0) {
                         Text(ctx.date.formatted(.dateTime.weekday(.wide)))
-                            .font(Theme.font(12, .semibold)).foregroundStyle(Theme.secondary)
+                            .font(Theme.font(12, .semibold)).foregroundStyle(ModuleID.calendar.tint)
                         Text(ctx.date.formatted(.dateTime.day()))
                             .font(Theme.font(46, .bold)).foregroundStyle(Theme.ink)
                         Text(ctx.date.formatted(.dateTime.month(.wide)))
@@ -47,7 +47,7 @@ private struct EventRow: View {
         let ongoing = event.startDate <= now && event.endDate > now
         HStack(spacing: 10) {
             Capsule()
-                .fill(ongoing ? Theme.ink : Theme.tertiary)
+                .fill(Color(cgColor: event.calendar?.cgColor ?? CGColor(gray: 0.6, alpha: 1)).opacity(ongoing ? 1 : 0.7))
                 .frame(width: 3, height: 26)
             VStack(alignment: .leading, spacing: 1) {
                 Text(event.title ?? "Untitled").font(Theme.font(12, .semibold)).foregroundStyle(Theme.ink).lineLimit(1)

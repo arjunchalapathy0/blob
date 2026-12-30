@@ -10,8 +10,6 @@ struct NotchRootView: View {
         let shape = NotchShape(topRadius: ear, bottomRadius: vm.bottomRadius)
 
         ZStack(alignment: .top) {
-            NotchSurface(open: vm.phase == .open, headerHeight: vm.notch.height)
-
             Group {
                 if vm.phase == .open {
                     OpenView(vm: vm)
@@ -29,26 +27,23 @@ struct NotchRootView: View {
         }
         .frame(width: size.width + 2 * ear, height: size.height)
         .clipShape(shape)
-        .overlay {
-            // The open glass gets a lit edge along the bottom, like light caught in a pane.
-            shape.stroke(Theme.notchRim, lineWidth: 1.2)
-                .clipShape(shape)
-                .opacity(vm.phase == .open ? 1 : 0)
-                .allowsHitTesting(false)
-        }
+        // Behind the clipped content, so the glass keeps its own bright edge and shadow.
+        .background(NotchSurface(open: vm.phase == .open, shape: shape))
         .overlay {
             if vm.isDropTargeted {
                 shape.stroke(Theme.ink.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                     .padding(.horizontal, ear)
             }
         }
-        .shadow(color: .black.opacity(vm.phase == .open ? 0.5 : 0), radius: 18, y: 8)
         .contentShape(shape)
         .onDrop(of: [.fileURL], isTargeted: $vm.isDropTargeted) { vm.drop($0) }
         .animation(vm.phase == .open ? Springs.open : Springs.close, value: vm.phase)
         .animation(Springs.snap, value: vm.activity.category)
         .animation(Springs.snap, value: vm.isDropTargeted)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .environment(\.blobTint, vm.isWelcoming ? Theme.violet : vm.tab.tint)
         .environment(\.colorScheme, .dark)
+        // The panel never activates Blob; without this the glass would look like a background window's.
+        .environment(\.controlActiveState, .key)
     }
 }

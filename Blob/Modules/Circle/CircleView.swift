@@ -46,6 +46,7 @@ struct CircleView: View {
         .animation(Springs.snap, value: circle.selection)
         .animation(Springs.soft, value: circle.phase)
         .environment(\.colorScheme, .dark)
+        .environment(\.blobTint, Theme.violet)
         .task {
             try? await Task.sleep(for: .milliseconds(30))
             withAnimation(Springs.open) { dived = true }
@@ -146,10 +147,11 @@ struct CircleView: View {
         if stroke.count > 1 {
             let path = Self.smooth(stroke)
             let style = { (width: CGFloat) in StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round) }
+            let colour = LinearGradient(colors: Theme.spectrum, startPoint: .topLeading, endPoint: .bottomTrailing)
             ZStack {
-                path.stroke(Color.white.opacity(0.08), style: style(22))
-                path.stroke(Color.white.opacity(0.16), style: style(13))
-                path.stroke(Color.white.opacity(0.42), style: style(6.5))
+                path.stroke(colour.opacity(0.2), style: style(24))
+                path.stroke(colour.opacity(0.4), style: style(14))
+                path.stroke(colour, style: style(7))
                 path.stroke(Color.white, style: style(2.6))
             }
             .opacity(strokeOpacity)
@@ -344,13 +346,11 @@ private struct SelectionGlow: View {
             let t = context.date.timeIntervalSinceReferenceDate
             let angle = busy ? t.truncatingRemainder(dividingBy: 2.4) / 2.4 * 360 : 0
             let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
+            let colour = AngularGradient(colors: Theme.spectrum, center: .center, angle: .degrees(angle))
             ZStack {
-                shape.stroke(Color.white.opacity(busy ? 0.12 : 0.08), lineWidth: 14)
-                shape.stroke(Color.white.opacity(0.22), lineWidth: 6)
-                shape.stroke(AngularGradient(colors: [.white.opacity(0.4), .white, .white.opacity(0.4),
-                                                      .white.opacity(0.9), .white.opacity(0.4)],
-                                             center: .center, angle: .degrees(angle)),
-                             lineWidth: 2.2)
+                shape.stroke(colour.opacity(busy ? 0.3 : 0.18), lineWidth: 16)
+                shape.stroke(colour.opacity(0.5), lineWidth: 7)
+                shape.stroke(colour, lineWidth: 3)
             }
             .frame(width: rect.width, height: rect.height)
             .position(x: rect.midX, y: rect.midY)

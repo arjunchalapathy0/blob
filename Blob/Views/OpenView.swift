@@ -128,7 +128,7 @@ struct OpenView: View {
     }
 }
 
-/// One tab: the selected one is a white capsule with a black icon, so it reads at a glance.
+/// One tab: the selected one is a capsule in its own colour, so it reads at a glance.
 private struct TabButton: View {
     let module: ModuleID
     let selected: Bool
@@ -140,12 +140,12 @@ private struct TabButton: View {
         Button(action: action) {
             Image(systemName: module.symbol)
                 .font(.system(size: 11.5, weight: .semibold))
-                .foregroundStyle(selected ? Color.black : (hovering ? Theme.ink : Theme.secondary))
+                .foregroundStyle(selected || hovering ? Theme.ink : Theme.secondary)
                 .frame(maxWidth: 24)
                 .frame(height: 22)
                 .background {
                     if selected {
-                        Capsule().fill(Theme.ink)
+                        Capsule().fill(module.tint.gradient)
                             .matchedGeometryEffect(id: "tab", in: namespace)
                     } else if hovering {
                         Capsule().fill(Theme.fillStrong)

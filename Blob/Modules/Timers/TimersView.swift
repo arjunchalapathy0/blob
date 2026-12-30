@@ -59,7 +59,7 @@ private struct TimerRow: View {
                 ZStack {
                     Circle().stroke(Theme.fillStrong, lineWidth: 3)
                     Circle().trim(from: 0, to: 1 - timer.progress(at: ctx.date))
-                        .stroke(Theme.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .stroke(ModuleID.timers.tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 }
                 .frame(width: 20, height: 20)

@@ -5,9 +5,9 @@
 <h1 align="center">Blob</h1>
 
 <p align="center">
-  <b>A soft, monochrome notch for your Mac.</b><br>
-  Blob turns the dead space around the MacBook notch into a shape that springs open into smoked glass on hover.<br>
-  A small grey character inside shows how things are going, through motion alone.
+  <b>A soft, Liquid Glass notch for your Mac.</b><br>
+  Blob turns the dead space around the MacBook notch into a shape that springs open into Liquid Glass on hover.<br>
+  A small character inside shows how things are going, through motion alone.
 </p>
 
 <p align="center">
