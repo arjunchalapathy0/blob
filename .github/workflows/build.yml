@@ -121,18 +121,17 @@ jobs:
           }
           EOF
           swift /tmp/wall.swift "/System/Library/Desktop Pictures/iMac Blue.heic" || true
-          for tab in stats timers tools ask; do
-            [ $tab = tools ] && swift /tmp/wall.swift "/System/Library/Desktop Pictures/iMac Green.heic"
-            "$APP/Contents/MacOS/Blob" -openTab $tab -stayOpen YES -ApplePersistenceIgnoreState YES > /dev/null 2>&1 &
+          for style in a b c d; do
+            "$APP/Contents/MacOS/Blob" -openTab stats -glassStyle $style -stayOpen YES -ApplePersistenceIgnoreState YES > /dev/null 2>&1 &
             pid=$!
-            sleep 7
-            screencapture -x shots/$tab.png || true
+            sleep 6
+            screencapture -x shots/$style.png || true
             kill $pid || true
             sleep 1
           done
-          sips -g pixelWidth -g pixelHeight shots/stats.png
+          sips -g pixelWidth -g pixelHeight shots/a.png
           # TEMPORARY: small copies in the log
-          for tab in stats timers tools ask; do
+          for tab in a b c d; do
             sips -s format jpeg -s formatOptions 70 --resampleWidth 1500 shots/$tab.png --out /tmp/$tab.jpg > /dev/null
             echo "SHOT $tab $(base64 -i /tmp/$tab.jpg | tr -d '\n')"
           done
