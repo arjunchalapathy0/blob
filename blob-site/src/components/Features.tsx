@@ -12,6 +12,8 @@ import type { Mood } from "@/lib/mood";
 type Item = {
   name: string;
   line: string;
+  /** The tab's colour in the app. */
+  tint: string;
   /** What the notch shows for this feature, drawn on a small screen at the top of the tile. */
   wing?: Wing;
   mood?: Mood;
@@ -20,18 +22,18 @@ type Item = {
 };
 
 const ITEMS: Item[] = [
-  { name: "Now Playing", line: "Artwork, a scrubber and controls. While music plays, the notch grows art on one side and an equalizer on the other.", wing: { kind: "music" }, width: "w5" },
-  { name: "Volume and brightness", line: "The keys show their level in the notch instead of the big overlay in the middle of your screen.", wing: { kind: "volume", level: 0.62 } },
-  { name: "Timers", line: "A few presets, several at once, and a stopwatch. The countdown lives in the notch until it says “Time’s up”.", wing: { kind: "timer", text: "4:59" }, width: "w3" },
-  { name: "Calendar", line: "Today at a glance, a countdown before meetings, and one click to join a Zoom, Meet or Teams call.", wing: { kind: "event", text: "in 8m" }, width: "w3" },
-  { name: "Claude Code", line: "Working, done, or waiting on you, for each session, from hooks Blob adds to Claude Code for you.", wing: { kind: "claude", state: "waiting" }, mood: "alarmed", width: "w5" },
-  { name: "Clipboard", line: "Recent copies, one click to copy again, pins for favourites. Anything from a password manager is skipped.", wing: { kind: "notice", icon: "copy", text: "Copied" } },
-  { name: "Shelf", line: "Drag files onto the notch to park them. Drag them back out, AirDrop them, or show them in Finder.", wing: { kind: "notice", icon: "check", text: "3 files" } },
-  { name: "Tools", line: "Keep awake, pick a colour from anywhere, screenshot to the clipboard, switch to dark mode, sleep the display.", wing: { kind: "notice", icon: "bolt", text: "Staying awake" } },
-  { name: "Stats", line: "CPU, memory, network and battery, with small sparklines, and a note when the charger goes in.", wing: { kind: "notice", icon: "bolt", text: "82%" } },
-  { name: "Mirror", line: "A camera preview before calls, with camera and microphone pickers. The camera runs only while you’re looking.", visual: "mirror" },
-  { name: "Privacy lock", line: "Touch ID, or your password, in front of Clipboard, Shelf and Ask, if you want it.", visual: "lock" },
-  { name: "On your iPhone", line: "Timers and your next event in the Dynamic Island, and your Mac’s Claude sessions in your pocket.", visual: "island" },
+  { name: "Now Playing", tint: "#ff456b", line: "Artwork, a scrubber and controls. While music plays, the notch grows art on one side and an equalizer on the other.", wing: { kind: "music" }, width: "w5" },
+  { name: "Volume and brightness", tint: "#3d9bff", line: "The keys show their level in the notch instead of the big overlay in the middle of your screen.", wing: { kind: "volume", level: 0.62 } },
+  { name: "Timers", tint: "#ff8c1a", line: "A few presets, several at once, and a stopwatch. The countdown lives in the notch until it says “Time’s up”.", wing: { kind: "timer", text: "4:59" }, width: "w3" },
+  { name: "Calendar", tint: "#ff4d47", line: "Today at a glance, a countdown before meetings, and one click to join a Zoom, Meet or Teams call.", wing: { kind: "event", text: "in 8m" }, width: "w3" },
+  { name: "Claude Code", tint: "#e07a57", line: "Working, done, or waiting on you, for each session, from hooks Blob adds to Claude Code for you.", wing: { kind: "claude", state: "waiting" }, mood: "alarmed", width: "w5" },
+  { name: "Clipboard", tint: "#ffa31a", line: "Recent copies, one click to copy again, pins for favourites. Anything from a password manager is skipped.", wing: { kind: "notice", icon: "copy", text: "Copied" } },
+  { name: "Shelf", tint: "#3399ff", line: "Drag files onto the notch to park them. Drag them back out, AirDrop them, or show them in Finder.", wing: { kind: "notice", icon: "check", text: "3 files" } },
+  { name: "Tools", tint: "#1fb8bf", line: "Keep awake, pick a colour from anywhere, screenshot to the clipboard, switch to dark mode, sleep the display.", wing: { kind: "notice", icon: "bolt", text: "Staying awake" } },
+  { name: "Stats", tint: "#33cc6b", line: "CPU, memory, network and battery, with small sparklines, and a note when the charger goes in.", wing: { kind: "notice", icon: "bolt", text: "82%" } },
+  { name: "Mirror", tint: "#6673ff", line: "A camera preview before calls, with camera and microphone pickers. The camera runs only while you’re looking.", visual: "mirror" },
+  { name: "Privacy lock", tint: "#8c6bff", line: "Touch ID, or your password, in front of Clipboard, Shelf and Ask, if you want it.", visual: "lock" },
+  { name: "On your iPhone", tint: "#e06ad0", line: "Timers and your next event in the Dynamic Island, and your Mac’s Claude sessions in your pocket.", visual: "island" },
 ];
 
 /** The closed notch with one feature's wings, drawn to fit the tile it sits in. */
@@ -90,8 +92,48 @@ function Visual({ kind }: { kind: NonNullable<Item["visual"]> }) {
   );
 }
 
-/** Everything else Blob does, as a grid of small screens. */
-export function Features() {
+/** Circle's tile: a problem on screen, ringed, with the answer beside it. */
+function CircleTile() {
+  return (
+    <li className="tile w12" data-reveal="">
+      <div className="tile-top" aria-hidden="true">
+        <div className="circled">
+          <span className="circled-thing">
+            x² + 3x − 4 = 0
+            <svg viewBox="0 0 300 100" preserveAspectRatio="none" fill="none">
+              <defs>
+                <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#2f8bff" />
+                  <stop offset="0.45" stopColor="#8c5bff" />
+                  <stop offset="0.75" stopColor="#ff4fb4" />
+                  <stop offset="1" stopColor="#ff9a4d" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M42 22C96 2 214 0 262 20c40 17 36 50-6 64C200 101 88 101 38 82-2 66 2 34 58 17"
+                stroke="url(#ring)" strokeWidth="6" strokeLinecap="round" vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          </span>
+          <span className="circled-card">
+            <strong><BlobFigure mood="happy" size={15} look="none" />x = 1 or x = −4</strong>
+            <span>(x − 1)(x + 4) = 0</span>
+          </span>
+        </div>
+      </div>
+      <div className="tile-copy">
+        <h3 className="h3">Circle it. Know it.</h3>
+        <p>
+          Press ⇧⌘Space and the screen freezes. Circle anything, and Blob says what it is, solves it, translates it or
+          explains it, right next to it. Ask follow-ups by typing or talking. It runs on your own Claude plan.
+        </p>
+      </div>
+    </li>
+  );
+}
+
+/** Everything else Blob does, as a grid of small screens. `circle`: the published Mac build has Circle. */
+export function Features({ circle }: { circle: boolean }) {
   return (
     <section id="features" className="section features" aria-labelledby="features-title">
       <div className="wrap">
@@ -105,8 +147,9 @@ export function Features() {
           </p>
         </header>
         <ul className="bento">
+          {circle && <CircleTile />}
           {ITEMS.map((it, i) => (
-            <li key={it.name} className={it.width ? `tile ${it.width}` : "tile"} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties}>
+            <li key={it.name} className={it.width ? `tile ${it.width}` : "tile"} data-reveal="" style={{ "--d": i % 3, "--tint": it.tint } as React.CSSProperties}>
               {i === 2 && <div className="blob-anchor" data-blob="sit" data-blob-size="76" data-blob-x="0.78" data-blob-mood="curious" />}
               <div className={it.wing ? "tile-top" : "tile-top dark"}>
                 {it.wing ? <MiniNotch wing={it.wing} mood={it.mood} /> : <Visual kind={it.visual!} />}

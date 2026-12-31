@@ -280,7 +280,8 @@ export function Notch({ scale = 1, label = "Blob's notch" }: { scale?: number; l
       role="group"
       aria-label={label}
     >
-      <div ref={shape} className="notch-shape">
+      <div className="notch-glass" data-open={s.open || undefined} aria-hidden="true" />
+      <div ref={shape} className="notch-shape" data-open={s.open || undefined}>
         <div ref={leftWing} className="wing wing-left" style={{ width: Math.max(0, ww - 10), opacity: 0 }}>
           <WingSide wing={s.wing} side="left" mood={mood} />
         </div>
@@ -301,13 +302,18 @@ export function Notch({ scale = 1, label = "Blob's notch" }: { scale?: number; l
   );
 }
 
+/** A wing icon in its tab's colour. */
+function Ink({ color, children }: { color: string; children: React.ReactNode }) {
+  return <span className="wing-ink" style={{ color }}>{children}</span>;
+}
+
 export function WingSide({ wing, side, mood }: { wing: Wing; side: "left" | "right"; mood: Mood }) {
   const L = side === "left";
   switch (wing.kind) {
     case "none":
       return null;
     case "listening":
-      return L ? <Glyph name="mic" size={14} /> : <VoiceBars />;
+      return L ? <Ink color="#a08aff"><Glyph name="mic" size={14} /></Ink> : <VoiceBars />;
     case "transcribing":
       return L ? <BlobFigure mood="busy" size={13} look="none" /> : <span className="wing-text">…</span>;
     case "working":
@@ -317,17 +323,17 @@ export function WingSide({ wing, side, mood }: { wing: Wing; side: "left" | "rig
     case "music":
       return L ? <span className="art" /> : <Equalizer />;
     case "timer":
-      return L ? <Glyph name="timer" size={14} /> : <span className="wing-text digits">{wing.text}</span>;
+      return L ? <Ink color="#ff9a2e"><Glyph name="timer" size={14} /></Ink> : <span className="wing-text digits">{wing.text}</span>;
     case "timerDone":
       return L ? <BlobFigure mood="alarmed" size={13} look="none" /> : <span className="wing-text">Time’s up</span>;
     case "claude":
       return L ? <BlobFigure mood={mood} size={13} look="none" /> : (
-        <span className={wing.state === "waiting" ? "wing-text" : "wing-text dim"}>{wing.state === "waiting" ? "Needs you" : "Working"}</span>
+        <span className={wing.state === "waiting" ? "wing-text" : "wing-text dim"} style={wing.state === "waiting" ? { color: "#f09a78" } : undefined}>{wing.state === "waiting" ? "Needs you" : "Working"}</span>
       );
     case "volume":
       return L ? <Glyph name="speaker" size={14} /> : <span className="level"><i style={{ transform: `scaleX(${wing.level})` }} /></span>;
     case "event":
-      return L ? <Glyph name="calendar" size={14} /> : <span className="wing-text">{wing.text}</span>;
+      return L ? <Ink color="#ff6560"><Glyph name="calendar" size={14} /></Ink> : <span className="wing-text">{wing.text}</span>;
   }
 }
 

@@ -2,14 +2,15 @@
 
 ## Direction: Studio
 
-A monochrome product studio. The page is a run of rooms: black rooms, and sheets of paper laid in
-them. Each room has one lit object, either a Mac's screen with the real notch on it, or Blob.
+A product studio lit by Blob. The page is a run of rooms: black rooms, and sheets of paper laid in
+them. Each room has one lit object, either a Mac's screen with the real notch on it, or Blob. Blob's
+blue-to-pink gradient is the only colour in the room.
 
 Three rules hold everything together:
 
 1. **The notch is always on a lit screen.** The notch is black, so it disappears on a black page.
-   Every screen on the site has a pale grey wallpaper, which makes the black notch the darkest
-   thing in view. (Earlier versions put it on dark screens, and the product was hard to see.)
+   Every screen on the site has a bright wallpaper, which makes the closed notch the darkest
+   thing in view, and gives the open one's glass something to show. (Earlier versions put it on dark screens, and the product was hard to see.)
 2. **The first screen is the pitch.** Headline, one sentence, both downloads, and the notch
    already at work underneath. Nothing has to be scrolled to before you know what Blob is.
 3. **Blob is the only thing that wanders.** One character travels the page on the app's springs,
@@ -17,7 +18,7 @@ Three rules hold everything together:
 
 ## Colour
 
-Monochrome. Two rooms, set by tokens (`:root` is the black room, `.paper` flips them):
+Two neutral rooms, set by tokens (`:root` is the black room, `.paper` flips them):
 
 | | Black room | Paper |
 |---|---|---|
@@ -27,9 +28,15 @@ Monochrome. Two rooms, set by tokens (`:root` is the black room, `.paper` flips 
 | Tertiary ink | `#86868b` | `#6e6e73` |
 | Hairline | `#232326` | `#d9d9de` |
 
-Blob is one grey, `#949498`, everywhere. Screens use a soft grey wallpaper; windows on them are
-dark. There is no accent colour: emphasis comes from the italic serif and from white-on-black
-buttons.
+Colour comes from the app (`Theme.blob` and `ModuleID.tint`):
+
+- **Blob's gradient**, `#5cc7ff → #7d80ff → #ed78db`, on every Blob. `--accent` is the same idea for
+  the italic phrase in a headline and small marks, darker on paper.
+- **`--accent-btn`**, a deeper version, for the main button and selected chips, so white text passes contrast.
+- **Each feature tile** uses its tab's colour from the app.
+- **The open notch is glass** over the wallpaper, as on macOS 26. With reduced transparency it is solid.
+
+The Circle tile appears only when a Mac build with Circle is published (`macHasCircle`).
 
 ## Type
 

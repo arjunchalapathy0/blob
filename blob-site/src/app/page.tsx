@@ -5,6 +5,7 @@ import { Hero } from "@/components/Hero";
 import { Scenes } from "@/components/Scenes";
 import { Moods } from "@/components/Moods";
 import { Features } from "@/components/Features";
+import { macHasCircle } from "@/lib/releases";
 import { Footer, GetIt, Privacy } from "@/components/Closing";
 
 // The hero is plain HTML at the top of the document, so the first paint is the real first screen.
@@ -20,7 +21,7 @@ export default function Home() {
         <Hero />
         <Suspense><Scenes /></Suspense>
         <Suspense><Moods /></Suspense>
-        <Suspense><Features /></Suspense>
+        <Suspense><Features circle={macHasCircle} /></Suspense>
         <Privacy />
         <GetIt />
       </main>

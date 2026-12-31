@@ -27,6 +27,9 @@ export const releases = {
   linux: read("linux/version.json"),
 };
 
+/** Circle came after Mac build 101, so the site only mentions it once a newer build is published. */
+export const macHasCircle = (releases.mac?.build ?? 0) > 101;
+
 /** The one-line Linux install, shown on the site once a Linux build is published. */
 export const linuxInstall = "curl -fsSL https://blobnotch.app/linux/install.sh | sh";
 

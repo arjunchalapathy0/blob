@@ -63,9 +63,9 @@
   height: 20px;
   border-radius: 6px;
   background:
-    linear-gradient(#5a5a5e, #5a5a5e) 4px 4px / 7px 7px no-repeat,
-    linear-gradient(#8e8e93, #8e8e93) 9px 9px / 7px 7px no-repeat,
-    #2c2c2e;
+    linear-gradient(#ffd166, #ffd166) 4px 4px / 7px 7px no-repeat,
+    linear-gradient(#fff, #fff) 9px 9px / 7px 7px no-repeat,
+    #ff456b;
 }
 .eq,
 .bars {
@@ -84,6 +84,7 @@
   transform-origin: center;
   transform: scaleY(0.2);
 }
+.eq { color: #ff456b; }
 .level {
   width: 44px;
   height: 4px;
@@ -692,3 +693,47 @@
 }
 .suggestion:hover { background: rgba(255, 255, 255, 0.26); }
 .suggestion:active { transform: scale(0.94); }
+
+/* ---------- Colour and glass, as in the app on macOS 26 ----------
+   Closed, the notch is black like the hardware. Open, it is a pane of clear glass over the wallpaper. */
+
+.notch-shape { transition: background-color 260ms var(--ease); }
+.notch-shape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to bottom, transparent 40%, rgba(255, 255, 255, 0.12));
+  transition: opacity 260ms var(--ease);
+}
+.notch-shape[data-open] {
+  background-color: rgba(30, 24, 74, 0.5);
+}
+/* The blur sits in its own layer behind the notch: Chrome doesn't clip a backdrop to a clip-path. */
+.notch-glass {
+  position: absolute;
+  inset: 0 14px 4px;
+  border-radius: 0 0 33px 33px;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  transition: opacity 90ms;
+}
+.notch-glass[data-open] { opacity: 1; transition: opacity 240ms 200ms; }
+.notch-shape[data-open]::after { opacity: 1; }
+.panel { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.panel .ink-2, .panel .t-working, .panel .t-steps li, .panel .t-reply.dim,
+.panel-title > span:nth-child(2), .panel-controls, .panel-tabs, .panel .ask-btn { color: rgba(255, 255, 255, 0.88); }
+.panel .ink-3, .panel .t-request, .panel .ask-bar input::placeholder { color: rgba(255, 255, 255, 0.78); }
+.tab.on { color: #fff; background: linear-gradient(#a08aff, #7a55f5); }
+.ask-bar { background: rgba(255, 255, 255, 0.13); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.ask-bar:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+.suggestion { background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.wing-ink { display: inline-flex; }
+.dock { background: rgba(40, 30, 90, 0.42); }
+@media (prefers-reduced-transparency: reduce) {
+  .notch-shape[data-open], .circled-card { background-color: #1d1838; }
+  .notch-glass, .circled-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

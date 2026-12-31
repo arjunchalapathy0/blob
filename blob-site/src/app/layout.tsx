@@ -54,7 +54,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body id="top">{children}</body>
+      <body id="top">
+        {/* Blob's gradient (Theme.blob in the app), shared by every Blob on the page. */}
+        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="blob-fill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#5cc7ff" />
+              <stop offset="0.5" stopColor="#7d80ff" />
+              <stop offset="1" stopColor="#ed78db" />
+            </linearGradient>
+          </defs>
+        </svg>
+        {children}
+      </body>
     </html>
   );
 }
