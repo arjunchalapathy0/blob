@@ -15,6 +15,10 @@ xcodegen generate --quiet
 OUT="$ROOT/build/phone"
 mkdir -p "$OUT"
 
+# The build is quiet, so say what's happening: the first one takes a few minutes.
+echo "Building Blob for iPhone… (a few minutes the first time, under a minute after that)"
+echo "  To watch it: tail -f build/phone/build.log"
+
 if ! xcodebuild -project Blob.xcodeproj -scheme BlobPhone -configuration Debug \
      -destination "generic/platform=iOS" -derivedDataPath "$OUT/dd" \
      -allowProvisioningUpdates build > "$OUT/build.log" 2>&1; then
@@ -69,6 +73,7 @@ PY
 )"
 [ -n "$DEVICE" ] || exit 1
 
+echo "Built. Installing on your iPhone…"
 xcrun devicectl device install app --device "$DEVICE" "$APP" > "$OUT/install.log" 2>&1 \
   || { grep -iE "error|unlock|trust" "$OUT/install.log" | head -n 5; exit 1; }
 BUNDLE_ID="$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")"
