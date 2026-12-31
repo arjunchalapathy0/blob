@@ -121,21 +121,27 @@ jobs:
           }
           EOF
           swift /tmp/wall.swift "/System/Library/Desktop Pictures/iMac Blue.heic" || true
-          for tab in stats timers tools ask; do
-            [ $tab = tools ] && swift /tmp/wall.swift "/System/Library/Desktop Pictures/iMac Green.heic"
-            "$APP/Contents/MacOS/Blob" -openTab $tab -stayOpen YES -ApplePersistenceIgnoreState YES > /dev/null 2>&1 &
+          # The test Macs have Reduce transparency on, which turns all glass into flat colour.
+          cat > /tmp/rt.swift <<'EOF'
+          import AppKit
+          print("RT reduceTransparency =", NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
+          EOF
+          swift /tmp/rt.swift
+          defaults write com.apple.universalaccess reduceTransparency -bool false || sudo defaults write com.apple.universalaccess reduceTransparency -bool false || true
+          killall cfprefsd SystemUIServer ControlCenter Dock || true
+          sleep 4
+          swift /tmp/rt.swift
+          python3 -c "import zlib,struct;c=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d));open('/tmp/white.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>2I5B',800,600,8,2,0,0,0))+c(b'IDAT',zlib.compress((b'\0'+b'\xff'*2400)*600))+c(b'IEND',b''))"
+          for shot in stats-blue timers-blue stats-white timers-white; do
+            case $shot in *white) swift /tmp/wall.swift /tmp/white.png;; esac
+            "$APP/Contents/MacOS/Blob" -openTab ${shot%-*} -stayOpen YES -ApplePersistenceIgnoreState YES > /dev/null 2>&1 &
             pid=$!
-            sleep 7
-            screencapture -x shots/$tab.png || true
+            sleep 6
+            screencapture -x shots/$shot.png || true
             kill $pid || true
             sleep 1
           done
-          sips -g pixelWidth -g pixelHeight shots/stats.png
-          # TEMPORARY: small copies in the log
-          for tab in stats timers tools ask; do
-            sips -s format jpeg -s formatOptions 70 --resampleWidth 1500 shots/$tab.png --out /tmp/$tab.jpg > /dev/null
-            echo "SHOT $tab $(base64 -i /tmp/$tab.jpg | tr -d '\n')"
-          done
+          sips -g pixelWidth -g pixelHeight shots/stats-blue.png
 
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'

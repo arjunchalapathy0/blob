@@ -27,13 +27,22 @@ struct LiquidGlass<S: Shape>: View {
     var body: some View {
         #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
-            Color.clear.glassEffect(.regular, in: shape)
+            // Clear, not regular: regular goes dark in dark mode and hides what's behind.
+            // The little bit of black keeps white text readable over bright windows.
+            shape.fill(Color.black.opacity(0.14)).glassEffect(.clear, in: shape).overlay(rim)
         } else {
             fallback
         }
         #else
         fallback
         #endif
+    }
+
+    /// Light caught along the edge, so the pane reads as glass over any background.
+    private var rim: some View {
+        shape.stroke(LinearGradient(colors: [.white.opacity(0.15), .white.opacity(0.35), .white.opacity(0.75)],
+                                    startPoint: .top, endPoint: .bottom), lineWidth: 1.5)
+            .clipShape(shape)
     }
 
     private var fallback: some View {

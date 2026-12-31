@@ -7,8 +7,8 @@ enum Theme {
     static let ink = Color.white
     #if os(macOS)
     // Brighter on the Mac, where text sits on glass over whatever is behind the notch.
-    static let secondary = Color.white.opacity(0.82)
-    static let tertiary = Color.white.opacity(0.62)
+    static let secondary = Color.white.opacity(0.88)
+    static let tertiary = Color.white.opacity(0.74)
     #else
     static let secondary = Color.white.opacity(0.66)
     static let tertiary = Color.white.opacity(0.44)
