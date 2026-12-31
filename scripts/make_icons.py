@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Draws Blob's app icons (macOS and iOS) with Pillow. Monochrome, continuous corners.
+"""Draws Blob's app icons (macOS and iOS) with Pillow: Blob in its blue-to-pink gradient, continuous corners.
 
     python3 scripts/make_icons.py preview <out_dir>   # side-by-side variants
     python3 scripts/make_icons.py build [default] [alternate]   # writes the asset catalogs (blob, light)
+                                                  # and the website, README, Windows and Linux icons
 """
 import json
 import os
@@ -40,11 +41,33 @@ def vertical_gradient(w, h, top, bottom):
     return Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGB")
 
 
-def draw_blob(canvas, cx, cy, size, body=(148, 148, 152), eye=(0, 0, 0), look=(0.0, 0.0), squint=1.0):
-    """The character: a grey continuous rounded rectangle with two capsule eyes.
+# Theme.blob in the app: light blue, violet, pink, from top left to bottom right.
+BLOB = [(92, 199, 255), (125, 128, 255), (237, 120, 219)]
+
+
+def diagonal_gradient(w, h, stops):
+    """Top-left to bottom-right through the given colours."""
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    t = (x / max(w - 1, 1) + y / max(h - 1, 1)) / 2
+    at = np.linspace(0, 1, len(stops))
+    arr = np.stack([np.interp(t, at, [c[i] for c in stops]) for i in range(3)], axis=-1)
+    return Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGB")
+
+
+def add_glow(canvas, cx, cy, size, color, strength):
+    """Coloured light behind Blob."""
+    w, h = canvas.size
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    a = np.exp(-(((x - cx) ** 2 + (y - cy) ** 2) / (2 * size**2))) * strength * 255
+    layer = Image.new("RGBA", canvas.size, color + (0,))
+    layer.putalpha(Image.fromarray(a.clip(0, 255).astype(np.uint8), "L"))
+    canvas.alpha_composite(layer)
+
+
+def draw_blob(canvas, cx, cy, size, eye=(0, 0, 0), look=(0.0, 0.0), squint=1.0):
+    """The character: a colourful continuous rounded rectangle with two capsule eyes.
     (cx, cy) is the centre of the body; size is its height."""
     w, h = int(size * 1.12), int(size)
-    body_img = Image.new("RGBA", (w, h), body + (255,))
     mask = squircle_mask(w, h, n=3.6)
     # Soft shadow under the body.
     shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
@@ -53,8 +76,15 @@ def draw_blob(canvas, cx, cy, size, body=(148, 148, 152), eye=(0, 0, 0), look=(0
     sm = sm.filter(ImageFilter.GaussianBlur(size * 0.08))
     shadow.putalpha(sm.point(lambda v: int(v * 0.55)))
     canvas.alpha_composite(shadow)
-    # Body with a faint top-to-bottom shade.
-    shade = vertical_gradient(w, h, tuple(min(255, c + 18) for c in body), tuple(max(0, c - 14) for c in body)).convert("RGBA")
+    shade = diagonal_gradient(w, h, BLOB).convert("RGBA")
+    # A soft sheen on the top edge, like light on glass.
+    inner = Image.new("L", (w, h), 0)
+    inner.paste(mask, (0, int(size * 0.035)))
+    rim = np.clip(np.array(mask, np.int16) - np.array(inner, np.int16), 0, 255).astype(np.uint8)
+    rim = Image.fromarray(rim, "L").filter(ImageFilter.GaussianBlur(size * 0.012)).point(lambda v: int(v * 0.6))
+    white = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    white.putalpha(rim)
+    shade.alpha_composite(white)
     shade.putalpha(mask)
     canvas.alpha_composite(shade, (int(cx - w / 2), int(cy - h / 2)))
     # Eyes.
@@ -69,9 +99,11 @@ def draw_blob(canvas, cx, cy, size, body=(148, 148, 152), eye=(0, 0, 0), look=(0
 
 
 def variant_blob(px):
-    """Black tile, the character centred."""
-    img = vertical_gradient(px, px, (30, 30, 32), (6, 6, 7)).convert("RGBA")
-    draw_blob(img, px / 2, px * 0.53, px * 0.42)
+    """Night-blue tile with Blob's own light behind it."""
+    img = vertical_gradient(px, px, (38, 32, 84), (10, 8, 28)).convert("RGBA")
+    add_glow(img, px * 0.36, px * 0.4, px * 0.2, (60, 140, 255), 0.55)
+    add_glow(img, px * 0.66, px * 0.68, px * 0.2, (230, 70, 190), 0.5)
+    draw_blob(img, px / 2, px * 0.51, px * 0.48)
     return img
 
 
@@ -87,9 +119,11 @@ def variant_notch(px):
 
 
 def variant_light(px):
-    """Light tile, grey character: reads well in a light Dock."""
-    img = vertical_gradient(px, px, (246, 246, 247), (222, 222, 225)).convert("RGBA")
-    draw_blob(img, px / 2, px * 0.53, px * 0.42, body=(120, 120, 126))
+    """Light tile: reads well in a light Dock."""
+    img = vertical_gradient(px, px, (255, 255, 255), (226, 228, 250)).convert("RGBA")
+    add_glow(img, px * 0.36, px * 0.42, px * 0.2, (120, 190, 255), 0.4)
+    add_glow(img, px * 0.66, px * 0.68, px * 0.2, (255, 150, 225), 0.4)
+    draw_blob(img, px / 2, px * 0.51, px * 0.48)
     return img
 
 
@@ -193,6 +227,12 @@ def build(default="blob", alternate="light"):
             write_json(os.path.join(d, "Contents.json"),
                        {"images": [{"idiom": "universal", "filename": "preview.png"}], **info})
     write_json(os.path.join(ios_assets, "Contents.json"), info)
+    # The same icon everywhere else.
+    for path, px in (("docs/icon.png", 256), ("blob-site/src/app/icon.png", 512), ("Linux/Blob/Assets/Blob.png", 256)):
+        master.resize((px, px), Image.LANCZOS).save(os.path.join(root, path))
+    render_ios(default).resize((180, 180), Image.LANCZOS).save(os.path.join(root, "blob-site/src/app/apple-icon.png"))
+    master.resize((256, 256), Image.LANCZOS).save(
+        os.path.join(root, "Windows/Blob/Assets/Blob.ico"), sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
     print(f"Wrote icons: default {default}, alternate {alternate}")
 
 

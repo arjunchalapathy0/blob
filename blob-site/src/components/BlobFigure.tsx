@@ -7,7 +7,7 @@ import { reducedMotion, subscribe } from "@/lib/ticker";
 import { live } from "@/lib/notch";
 
 /**
- * The character, drawn exactly like BlobCharacter.figure: a grey continuous-corner rectangle with
+ * The character, drawn exactly like BlobCharacter.figure: a blue-to-pink continuous-corner rectangle with
  * two capsule eyes, moved only by its mood's procedural pose. One shared rAF loop drives every
  * instance; nothing re-renders per frame.
  */
@@ -141,7 +141,7 @@ export function BlobFigure({ mood, size, look = "pointer", className, label, act
       focusable="false"
     >
       <g ref={body}>
-        <path d={BODY} fill="var(--blob)" />
+        <path d={BODY} fill="url(#blob-fill)" />
         <g ref={eyes}>
           <rect ref={left} fill="#000" />
           <rect ref={right} fill="#000" />

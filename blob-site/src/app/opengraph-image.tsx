@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Blob: a grey character in a MacBook notch. Hold Option. Say it. Let go.";
+export const alt = "Blob: a colourful little character in a MacBook notch. Hold Option. Say it. Let go.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -28,11 +28,11 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          background: "#C9CACD",
+          backgroundImage: "linear-gradient(140deg, #7cc4ff 0%, #8f8bff 48%, #ef9be0 100%)",
           position: "relative",
         }}
       >
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: "#B7B8BC" }} />
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: "rgba(255,255,255,0.4)" }} />
         <div
           style={{
             width: 560,
@@ -50,7 +50,7 @@ export default async function OpengraphImage() {
               width: 168,
               height: 150,
               borderRadius: 54,
-              background: "#949498",
+              backgroundImage: "linear-gradient(135deg, #5cc7ff, #7d80ff 50%, #ed78db)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -62,7 +62,7 @@ export default async function OpengraphImage() {
             <div style={{ width: 20, height: 32, borderRadius: 10, background: "#000" }} />
           </div>
         </div>
-        <div style={{ marginTop: 72, fontSize: 96, fontWeight: 800, letterSpacing: -4, color: "#232427", display: "flex", alignItems: "center", fontFamily: "Display" }}>
+        <div style={{ marginTop: 72, fontSize: 96, fontWeight: 800, letterSpacing: -4, color: "#14122b", display: "flex", alignItems: "center", fontFamily: "Display" }}>
           <span style={{ marginRight: 18 }}>Hold</span>
           <span
             style={{
@@ -71,8 +71,8 @@ export default async function OpengraphImage() {
               height: 80,
               padding: "0 14px 10px",
               borderRadius: 14,
-              background: "#232427",
-              color: "#C9CACD",
+              background: "#14122b",
+              color: "#fff",
               fontSize: 26,
               letterSpacing: 0,
             }}

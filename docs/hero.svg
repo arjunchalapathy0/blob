@@ -8,9 +8,10 @@
       <stop offset="0" stop-color="#8e8e93"/>
       <stop offset="1" stop-color="#3a3a3c"/>
     </linearGradient>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a6a6aa"/>
-      <stop offset="1" stop-color="#86868a"/>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5cc7ff"/>
+      <stop offset="0.5" stop-color="#7d80ff"/>
+      <stop offset="1" stop-color="#ed78db"/>
     </linearGradient>
     <clipPath id="frame"><rect width="880" height="230" rx="22"/></clipPath>
   </defs>
